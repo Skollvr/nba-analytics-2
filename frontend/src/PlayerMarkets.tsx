@@ -6,6 +6,8 @@ import "./markets.css";
 
 type Quote = {player: string; metric: Market; book: string; line: number; over: number|null; under: number|null; updated_at: string|null};
 type Feed = { quotes: Quote[]; message: string|null };
+const frequency = (count: number, valid: number) =>
+  `${count} de ${valid} jogos (${Math.round(100 * count / valid)}%)`;
 const number = (n: number) => n.toLocaleString("pt-BR", {maximumFractionDigits:3});
 
 export function PlayerMarkets({game, player, history}: {game:string; player:string; history?:Stats[]}) {
@@ -43,8 +45,11 @@ export function PlayerMarkets({game, player, history}: {game:string; player:stri
         <b>{manualMode ? "Linha manual" : book} · {number(line)} {metric}</b>
         {q && <p>Odds decimais · Over {q.over == null ? "—" : number(q.over)} · Under {q.under == null ? "—" : number(q.under)}<br/>
           SportsGameOdds · {q.updated_at ? new Date(q.updated_at).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})+" de Brasília" : "Horário de atualização indisponível"}</p>}
-        {tally.valid ? <p><strong>Acima em {tally.over} de {tally.valid} jogos ({number(Math.round(100*tally.over/tally.valid))}%)</strong><br/>
-          Abaixo em {tally.under} · Igual em {tally.push} · {rows!.length-tally.valid} sem dado</p> : <p>Sem atuações válidas para comparar.</p>}
+        {tally.valid ? <p>
+          <strong>Over (acima) · {frequency(tally.over, tally.valid)}</strong><br/>
+          <strong>Under (abaixo) · {frequency(tally.under, tally.valid)}</strong><br/>
+          Igual à linha em {tally.push} · {rows!.length-tally.valid} sem dado
+        </p> : <p>Sem atuações válidas para comparar.</p>}
       </div>;
     })}
     {!!lines.length && <small>Comparação das atuações anteriores com a linha selecionada.</small>}
