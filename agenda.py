@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+from availability import apply_availability
 from hot_players import matchup_rankings
 from player_analysis import EspnID, NBA, TLS, fetch, roster, router
 
@@ -177,6 +178,7 @@ async def load_matchup(gid: str):
         now = datetime.now(BRASILIA)
         groups = await asyncio.gather(*(roster(client, summary, tid, comp["status"]["type"]["state"],
                                                start > now) for tid in team_ids))
+    await apply_availability(game, groups, team_ids, summary, season, now)
     return dict(game=game, season=season, away=groups[0], home=groups[1], updated_at=now)
 
 

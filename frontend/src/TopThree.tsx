@@ -10,7 +10,13 @@ const categories = {
   REB: "Rebotes",
 };
 type Category = keyof typeof categories;
-type Player = { id: string; name: string; team: string; average: number };
+type Player = {
+  id: string;
+  name: string;
+  team: string;
+  average: number;
+  status: string;
+};
 type Highlights = {
   rankings: Record<Category, Player[]>;
   eligible: Record<Category, number>;
@@ -66,7 +72,10 @@ function Leaders({ gameId }: { gameId: string }) {
               <span className="heat-rank">{i + 1}</span>
               <div>
                 <strong>{p.name}</strong>
-                <small>{p.team}</small>
+                <small>
+                  {p.team} · Situação:{" "}
+                  {(p.status ?? "Desconhecido").toLocaleLowerCase("pt-BR")}
+                </small>
               </div>
               <b>
                 {p.average.toLocaleString("pt-BR", {
@@ -84,7 +93,7 @@ function Leaders({ gameId }: { gameId: string }) {
         </p>
       )}
       <p className="heat-caption">
-        {data.eligible[category]} atletas elegíveis · ESPN
+        {data.eligible[category]} atletas com cinco atuações válidas · Estatísticas da ESPN
         {data.partial ? " · Ranking parcial: há dados indisponíveis." : ""}
       </p>
     </div>

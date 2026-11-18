@@ -1,0 +1,138 @@
+.theme-toggle {
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+.availability {
+  margin-top: 6px;
+}
+.availability small {
+  display: block;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: normal;
+}
+.availability a {
+  text-decoration: underline;
+}
+.form-chart {
+  overflow-x: auto;
+}
+.chart-column {
+  min-width: 35px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --line: #42574c;
+  --green: #32664f;
+  background: #101a15;
+  color: #e7eee7;
+}
+[data-theme="dark"]
+  :is(
+    header,
+    .card,
+    .heat-full,
+    .date-bar,
+    .notice,
+    dialog,
+    .squads,
+    .athlete-body,
+    .refresh,
+    .today,
+    .sample-control select,
+    .mobile-select select
+  ) {
+  background: #1b2821;
+  color: #e7eee7;
+}
+[data-theme="dark"]
+  :is(
+    .team-logo,
+    .round-arrow,
+    .card-foot,
+    .heat-rank,
+    .form-chart,
+    .club-switch button,
+    .athlete-title,
+    .brand sup,
+    .count,
+    .filters button
+  ) {
+  background: #293c31;
+  color: #d8e6d8;
+}
+[data-theme="dark"]
+  :is(
+    .day,
+    .day b,
+    .heat,
+    .heat-toggle,
+    .back-agenda,
+    .day span,
+    .metric-grid button,
+    .detail-team > small,
+    .detail-head .kicker
+  ) {
+  color: #dfecdf;
+}
+[data-theme="dark"]
+  :is(
+    .zone,
+    .sample-note,
+    .heat-caption,
+    .heat-state,
+    .heat-leaders small,
+    .team-name small,
+    .abbr,
+    footer,
+    .log th,
+    .squad-list small,
+    .team-logo b,
+    .game-time svg
+  ) {
+  color: #b7cabc;
+}
+[data-theme="dark"]
+  :is(
+    .filters .on,
+    .club-switch [aria-pressed="true"],
+    .day.current,
+    .metric-grid .chosen,
+    .squad-list [aria-pressed="true"]
+  ) {
+  background: #345e48;
+  color: white;
+}
+[data-theme="dark"]
+  :is(
+    .card-foot:hover,
+    .squad-list button:hover,
+    .day:not(.current):hover,
+    .icon-btn:hover,
+    .refresh:hover,
+    .date-picker:hover,
+    .today:hover
+  ) {
+  background: #31483a;
+  color: white;
+}
+[data-theme="dark"] .card-foot {
+  border-color: var(--line);
+}
+[data-theme="dark"] .heat-toggle svg:first-child {
+  color: #fda879;
+}
+@media (max-width: 420px) {
+  .header-inner {
+    gap: 9px;
+  }
+  .theme-toggle {
+    padding: 5px;
+  }
+  .athlete-title {
+    min-height: 126px;
+  }
+  .log-scroll {
+    max-width: 100%;
+  }
+}

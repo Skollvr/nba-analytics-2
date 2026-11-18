@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import httpx
 from fastapi import HTTPException
 
+from availability import UNAVAILABLE
 from player_analysis import TLS, season_history
 
 METRICS = ("PRA", "PTS", "AST", "REB")
@@ -39,8 +40,10 @@ async def matchup_rankings(match):
         squad = match[side]["players"]
         partial |= not squad
         for athlete in squad:
+            if athlete["status"] in UNAVAILABLE:
+                continue
             players[athlete["id"]] = dict(id=athlete["id"], name=athlete["name"],
-                                          team=getattr(game, side).abbreviation)
+                                          team=getattr(game, side).abbreviation, status=athlete["status"])
     async with httpx.AsyncClient(timeout=10, verify=TLS) as client:
         async def sample(player):
             try:
@@ -52,7 +55,7 @@ async def matchup_rankings(match):
 
         responses = await asyncio.gather(*(sample(p) for p in players.values()))
     successful = [r for r in responses if r is not None]
-    if not successful:
+    if not successful and (players or partial):
         raise HTTPException(503, "Dados dos elencos indisponíveis para o ranking.")
     rankings, eligible = rank_players(successful)
     return dict(rankings=rankings, eligible=eligible, partial=partial or len(successful) < len(players),

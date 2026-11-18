@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
-  Globe2,
   ListFilter,
   MapPin,
   Radio,
@@ -21,8 +20,10 @@ import "@fontsource-variable/manrope";
 import "@fontsource/barlow-condensed/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "./style.css";
+import { Header } from "./Header";
 import { MatchPage } from "./MatchPage";
 import "./match.css";
+import "./appearance.css";
 
 type Team = {
   name: string;
@@ -297,29 +298,6 @@ const filters = [
   ["live", "Ao vivo"],
   ["final", "Encerrados"],
 ];
-function Header({ agendaHref }: { agendaHref: string }) {
-  return (
-    <header>
-      <div className="header-inner">
-        <a className="brand" href="/" aria-label="NBA Analytics 2.0, início">
-          <img src="/bola.svg" alt="" />
-          <span>
-            NBA <b>Analytics</b>
-          </span>
-          <sup>2.0</sup>
-        </a>
-        <a href={agendaHref} className="active-nav">
-          <CalendarDays size={15} />
-          Agenda
-        </a>
-        <span className="zone">
-          <Globe2 size={15} /> Horário de Brasília
-        </span>
-      </div>
-    </header>
-  );
-}
-
 function App() {
   const [day, setDay] = useState(urlDay),
     [refresh, setRefresh] = useState(0);
@@ -537,10 +515,7 @@ const matchId = new URLSearchParams(location.search).get("partida");
 const agendaHref = "/?data=" + urlDay();
 createRoot(document.getElementById("root")!).render(
   matchId ? (
-    <>
-      <Header agendaHref={agendaHref} />
-      <MatchPage id={matchId} agendaHref={agendaHref} />
-    </>
+    <MatchPage id={matchId} agendaHref={agendaHref} />
   ) : (
     <App />
   ),

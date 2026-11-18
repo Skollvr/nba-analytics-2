@@ -113,18 +113,20 @@ def recent_games(data, before):
                 meta = events.get(eid, {})
                 try:
                     start = datetime.fromisoformat(meta["gameDate"].replace("Z", "+00:00"))
-                except (KeyError, ValueError):
+                except (AttributeError, KeyError, ValueError):
                     continue
                 if not eid.isdecimal() or start.tzinfo is None or start >= before:
                     continue
                 stats = dict(zip(labels, entry.get("stats") or []))
                 values = player_stats(stats)
-                if values["MIN"] == 0 or all(v is None for v in values.values()):
+                minutes_label = str(stats.get("MIN") or "").strip().upper()
+                if (entry.get("didNotPlay") or minutes_label.startswith(("DNP", "DND", "INACTIVE", "DID NOT"))
+                        or not any(values.values())):
                     continue
                 rows[eid] = dict(id=eid, start=start, team=(meta.get("team") or {}).get("abbreviation"),
                                  opponent=(meta.get("opponent") or {}).get("abbreviation"),
-                                 home=meta.get("atVs") == "vs", **values)
-    return sorted(rows.values(), key=lambda r: r["start"], reverse=True)[:10]
+                                 home={"vs": True, "@": False}.get(meta.get("atVs")), **values)
+    return sorted(rows.values(), key=lambda r: r["start"], reverse=True)
 
 
 async def season_history(client, pid, season, before):

@@ -1,4 +1,5 @@
 import { useFeed } from "./useFeed";
+import { Header } from "./Header";
 import { TopThree } from "./TopThree";
 import { useEffect, useState } from "react";
 import {
@@ -24,6 +25,10 @@ import {
 type Player = {
   id: string;
   name: string;
+  status: string;
+  status_url: string | null;
+  status_source: string | null;
+  status_at: string | null;
   jersey: string | null;
   position: string;
 };
@@ -40,7 +45,7 @@ type Row = Stats & {
   start: string;
   team: string | null;
   opponent: string | null;
-  home: boolean;
+  home: boolean | null;
 };
 type Log = { games: Row[]; updated_at: string };
 const date = (iso: string, opts: Intl.DateTimeFormatOptions) =>
@@ -83,6 +88,17 @@ function FeedState({
   );
 }
 
+const positions: Record<string, string> = {
+  PG: "Armador",
+  SG: "Ala-armador",
+  SF: "Ala",
+  PF: "Ala-pivô",
+  C: "Pivô",
+  G: "Armador",
+  F: "Ala",
+  "G-F": "Armador / ala",
+  "F-C": "Ala / pivô",
+};
 function PlayerStats({ player, match }: { player: Player; match: Match }) {
   const query = new URLSearchParams({
     temporada: String(match.season),
@@ -93,7 +109,7 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
   );
   const [windowSize, setWindow] = useState(5),
     [metric, setMetric] = useState<Metric>("PTS");
-  const rows = data?.games.slice(0, windowSize) ?? [];
+  const rows = data?.games.slice(0, windowSize || undefined) ?? [];
   const group = (Object.keys(groups) as (keyof typeof groups)[]).find((k) =>
     (groups[k] as readonly Metric[]).includes(metric),
   )!;
@@ -117,8 +133,26 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
           <small>ANÁLISE DE JOGADOR</small>
           <h2>{player.name}</h2>
           <p>
-            {player.position || "Posição indisponível"}{" "}
-            {player.jersey != null && " · Camisa " + player.jersey}
+            {positions[player.position] ??
+              (player.position || "Posição desconhecida")}{" "}
+            {player.jersey == null || player.jersey === ""
+              ? " · Camisa desconhecida"
+              : " · Camisa " + player.jersey}
+          </p>
+          <p className="availability">
+            Situação: <b>{player.status ?? "Desconhecido"}</b>
+            {player.status_url && (
+              <>
+                {" "}
+                ·{" "}
+                <a href={player.status_url} target="_blank" rel="noreferrer">
+                  {player.status_source} ↗
+                </a>
+              </>
+            )}
+            {player.status_at && (
+              <small>{stamp(player.status_at)} de Brasília</small>
+            )}
           </p>
         </div>
         <img
@@ -146,6 +180,7 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
             >
               <option value={5}>Últimos 5 jogos</option>
               <option value={10}>Últimos 10 jogos</option>
+              <option value={0}>Temporada</option>
             </select>
           </div>
           <p className="sample-note">
@@ -172,7 +207,9 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
           <p className="sample-note">
             {group === "Arremessos"
               ? "Acertos e tentativas por jogo · Aproveitamento calculado pelo total de tentativas"
-              : "Médias por jogo"}
+              : group === "Complementares"
+                ? "Médias por jogo · O PRA considera atuações com pontos, rebotes e assistências informados."
+                : "Médias por jogo"}
           </p>
           <div
             className={
@@ -240,7 +277,9 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
                       {date(r.start, { day: "2-digit", month: "2-digit" })}
                     </td>
                     <td>
-                      {r.team ?? "—"} {r.home ? "×" : "@"} {r.opponent ?? "—"}
+                      {r.team ?? "—"}{" "}
+                      {r.home == null ? "·" : r.home ? "×" : "@"}{" "}
+                      {r.opponent ?? "—"}
                     </td>
                     {columns.map((m) => (
                       <td key={m}>
@@ -358,6 +397,9 @@ function Analysis({ match }: { match: Match }) {
                   {squad.players.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
+                      {["Fora", "Suspenso"].includes(p.status)
+                        ? " · " + p.status
+                        : ""}
                     </option>
                   ))}
                 </select>
@@ -370,7 +412,12 @@ function Analysis({ match }: { match: Match }) {
                     onClick={() => setId(p.id)}
                   >
                     <small>{p.jersey ?? "–"}</small>
-                    <span>{p.name}</span>
+                    <span>
+                      {p.name}
+                      {["Fora", "Suspenso"].includes(p.status) && (
+                        <small> · {p.status}</small>
+                      )}
+                    </span>
                     <ChevronRight size={14} />
                   </button>
                 ))}
@@ -399,17 +446,23 @@ export function MatchPage({
   const { data, error, retry } = useFeed<Match>(
     "/api/partidas/" + encodeURIComponent(id),
   );
+  const backHref = data
+    ? "/?data=" + data.game.starts_at.slice(0, 10)
+    : agendaHref;
   return (
-    <main className="match-main">
-      <a className="back-agenda" href={agendaHref}>
-        <ArrowLeft size={16} />
-        Jogos do dia
-      </a>
-      {data ? (
-        <Analysis match={data} />
-      ) : (
-        <FeedState label="Partida" error={error} retry={retry} />
-      )}
-    </main>
+    <>
+      <Header agendaHref={backHref} />
+      <main className="match-main">
+        <a className="back-agenda" href={backHref}>
+          <ArrowLeft size={16} />
+          Jogos do dia
+        </a>
+        {data ? (
+          <Analysis match={data} />
+        ) : (
+          <FeedState label="Partida" error={error} retry={retry} />
+        )}
+      </main>
+    </>
   );
 }

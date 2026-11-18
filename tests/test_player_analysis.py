@@ -41,6 +41,27 @@ class PlayerHistory(unittest.TestCase):
         self.assertIsNone(result[0]["REB"])
 
 
+    def test_season_includes_more_than_ten_appearances_and_excludes_nonparticipants(self):
+        cutoff = datetime(2026, 11, 18, tzinfo=timezone.utc)
+        events = {str(i): {"gameDate": f"2026-11-{i:02d}T12:00Z"} for i in range(1, 20)}
+        rows = [dict(eventId=str(i), stats=["20", "0"]) for i in range(1, 13)]
+        rows.extend([
+            dict(eventId="13", stats=["DNP - Coach's Decision", "0"]),
+            dict(eventId="14", stats=["0:00", "0"]),
+            dict(eventId="15", stats=["--", "0"]),
+            dict(eventId="16", stats=["12", "5"], didNotPlay=True),
+            dict(eventId="17", stats=["--", "6"]),
+            dict(eventId="18", stats=["32", "10"]),
+        ])
+        phase = dict(displayName="Regular Season", categories=[dict(events=rows)])
+        result = recent_games(dict(labels=["MIN", "PTS"], events=events, seasonTypes=[phase]), cutoff)
+        self.assertEqual([r["id"] for r in result], ["17"] + [str(i) for i in range(12, 0, -1)])
+        self.assertIsNone(result[0]["MIN"])
+        self.assertIsNone(result[0]["PRA"])
+        self.assertIsNone(result[0]["home"])
+        self.assertEqual(result[1]["PTS"], 0)
+
+
 class MatchRoster(unittest.IsolatedAsyncioTestCase):
     async def test_completed_match_uses_box_score(self):
         athletes = [{"athlete": {"id": "10", "displayName": "A"}}]
