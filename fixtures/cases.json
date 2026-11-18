@@ -1,0 +1,198 @@
+{
+  "rotacao_normal": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "NYK",
+    "cutoff": "2026-11-18",
+    "dates": [
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "external_minutes": null,
+    "unavailable": false
+  },
+  "apos_transferencia": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "NYK",
+    "cutoff": "2026-11-18",
+    "dates": [
+      "2026-11-01",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-07",
+      "2026-11-08",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "external_minutes": null,
+    "unavailable": false
+  },
+  "lesao_com_minutos_externos": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "NYK",
+    "cutoff": "2026-11-18",
+    "dates": [
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "external_minutes": 34,
+    "unavailable": true
+  },
+  "minutos_externos": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "NYK",
+    "cutoff": "2026-11-18",
+    "dates": [
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "external_minutes": 34,
+    "unavailable": false
+  },
+  "estreante_dois_jogos": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "NYK",
+    "cutoff": "2026-11-18",
+    "dates": [
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "external_minutes": null,
+    "unavailable": false
+  },
+  "sem_amostra": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "NYK",
+    "cutoff": "2026-11-18",
+    "dates": [],
+    "external_minutes": null,
+    "unavailable": false
+  },
+  "arremessos_incompletos": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "NYK",
+    "cutoff": "2026-11-18",
+    "dates": [
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "external_minutes": null,
+    "unavailable": false,
+    "missing": {
+      "2026-11-10": [
+        "FGA",
+        "3PA"
+      ]
+    }
+  },
+  "limiar_80_por_cento": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "NYK",
+    "cutoff": "2026-11-18",
+    "dates": [
+      "2026-11-08",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "external_minutes": null,
+    "unavailable": false,
+    "missing": {
+      "2026-11-10": [
+        "FGA",
+        "3PA"
+      ]
+    }
+  },
+  "sem_h2h": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "LAL",
+    "cutoff": "2026-11-18",
+    "dates": [
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "external_minutes": null,
+    "unavailable": false
+  },
+  "janelas_explicitas": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "NYK",
+    "cutoff": "2026-11-18",
+    "dates": [
+      "2026-11-01",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-07",
+      "2026-11-08",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "external_minutes": null,
+    "unavailable": false,
+    "explicit_counts": true
+  },
+  "antes_transferencia": {
+    "player": 701,
+    "team": "CHI",
+    "opponent": "NYK",
+    "cutoff": "2026-11-09",
+    "dates": [
+      "2026-11-01",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-07",
+      "2026-11-08",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "external_minutes": null,
+    "unavailable": false
+  },
+  "zero_observado": {
+    "player": 701,
+    "team": "BOS",
+    "opponent": "NYK",
+    "cutoff": "2026-11-18",
+    "dates": [
+      "2026-11-10"
+    ],
+    "external_minutes": null,
+    "unavailable": false
+  }
+}
