@@ -319,7 +319,7 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
           </div>
         </>
       )}
-      <PlayerMarkets game={match.game.id} player={player.id} history={data?.games} />
+      <PlayerMarkets game={match.game.id} player={player.id} rows={rows} size={windowSize} setSize={setWindow} />
       {data && (
         <p className="sample-note updated">
           Fonte: ESPN · Consulta em {stamp(data.updated_at)} de Brasília

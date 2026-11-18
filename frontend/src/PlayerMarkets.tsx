@@ -10,12 +10,19 @@ const frequency = (count: number, valid: number) =>
   `${count} de ${valid} jogos (${Math.round(100 * count / valid)}%)`;
 const number = (n: number) => n.toLocaleString("pt-BR", {maximumFractionDigits:3});
 
-export function PlayerMarkets({game, player, history}: {game:string; player:string; history?:Stats[]}) {
+type MarketProps = {
+  game: string;
+  player: string;
+  rows: (Stats & {id: string; start: string; opponent: string | null})[];
+  size: number;
+  setSize: (size: number) => void;
+};
+
+export function PlayerMarkets({game, player, rows, size, setSize}: MarketProps) {
   const {data,error,retry} = useFeed<Feed>("/api/partidas/"+game+"/linhas", true);
   const [metric,setMetric] = useState<Market>("PTS");
   const [source,setSource] = useState("Automática");
   const [manual,setManual] = useState("");
-  const [size,setSize] = useState(5);
   const offers = data?.quotes.filter(q => q.player === player && q.metric === metric) ?? [];
   const books = [...new Set(offers.map(q => q.book))].sort();
   const book = source === "Manual" || books.includes(source) ? source : books[0];
@@ -23,7 +30,6 @@ export function PlayerMarkets({game, player, history}: {game:string; player:stri
   const custom = /^\d+(?:[.,]\d+)?$/.test(manual.trim()) ? Number(manual.replace(",",".")) : NaN;
   const lines = manualMode ? (Number.isFinite(custom) && custom > 0 ? [custom] : []) :
     offers.filter(q => q.book === book).map(q => q.line);
-  const rows = history?.slice(0,size);
   return <section className="player-markets" aria-label="Linhas e odds">
     <h3>Linhas e odds</h3>
     <div className="market-controls">
@@ -33,14 +39,14 @@ export function PlayerMarkets({game, player, history}: {game:string; player:stri
         {!books.length && <option value="">SportsGameOdds</option>}
         {books.map(b=><option key={b}>{b}</option>)}<option value="Manual">Linha manual</option></select></label>
       <label>Histórico<select value={size} onChange={e=>setSize(Number(e.target.value))}>
-        <option value={5}>Últimos 5 jogos</option><option value={10}>Últimos 10 jogos</option></select></label>
+        <option value={5}>Últimos 5 jogos</option><option value={10}>Últimos 10 jogos</option><option value={0}>Temporada</option></select></label>
       {manualMode && <label>Linha manual<input inputMode="decimal" placeholder="Ex. 19,5" value={manual} onChange={e=>setManual(e.target.value)}/></label>}
     </div>
     {!manualMode && !lines.length && <p>{data?.message ?? (error ? "Erro ao consultar as linhas." : data ? "Sem oferta para este fundamento e atleta." : "Consultando linhas…")} {error && <button onClick={retry}>Tentar novamente</button>}</p>}
     {manualMode && manual && !lines.length && <p>Informe uma linha maior que zero.</p>}
     {lines.map(line=>{
       const q = manualMode ? undefined : offers.find(o=>o.book===book && o.line===line);
-      const tally = lineHistory(rows ?? [],metric,line);
+      const tally = lineHistory(rows,metric,line);
       return <div className="market-result" key={line}>
         <b>{manualMode ? "Linha manual" : book} · {number(line)} {metric}</b>
         {q && <p>Odds decimais · Over {q.over == null ? "—" : number(q.over)} · Under {q.under == null ? "—" : number(q.under)}<br/>
@@ -48,8 +54,17 @@ export function PlayerMarkets({game, player, history}: {game:string; player:stri
         {tally.valid ? <p>
           <strong>Over (acima) · {frequency(tally.over, tally.valid)}</strong><br/>
           <strong>Under (abaixo) · {frequency(tally.under, tally.valid)}</strong><br/>
-          Igual à linha em {tally.push} · {rows!.length-tally.valid} sem dado
+          Igual à linha em {tally.push} · {rows.length-tally.valid} sem dado
         </p> : <p>Sem atuações válidas para comparar.</p>}
+        {rows.length > 0 && <details>
+          <summary>Conferir jogos usados · {metric}</summary>
+          <ul>{rows.map(row => {
+            const value = row[metric];
+            const outcome = value == null ? "Sem dado" : value > line ? "Over" : value < line ? "Under" : "Igual";
+            const day = new Date(row.start).toLocaleDateString("pt-BR", {timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit"});
+            return <li key={row.id}>{day} · {row.opponent ?? "—"} · {value ?? "—"} {metric} · {outcome}</li>;
+          })}</ul>
+        </details>}
       </div>;
     })}
     {!!lines.length && <small>Comparação das atuações anteriores com a linha selecionada.</small>}
