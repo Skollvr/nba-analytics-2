@@ -14,6 +14,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+from player_analysis import EspnID, NBA, TLS, fetch, roster, router
+
 BRASILIA = ZoneInfo("America/Sao_Paulo")
 SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
 DIST = Path(__file__).resolve().parent / "frontend" / "dist"
@@ -145,6 +147,35 @@ async def team_logo(code: str):
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+
+app.include_router(router)
+
+
+@app.get("/api/partidas/{gid}")
+async def matchup_page(gid: EspnID):
+    async with httpx.AsyncClient(timeout=12, verify=TLS) as client:
+        summary = await fetch(client, f"{NBA}/summary", event=gid)
+        try:
+            header = summary["header"]
+            comp = header["competitions"][0]
+            start = datetime.fromisoformat(comp["date"].replace("Z", "+00:00"))
+            sides = {c["homeAway"]: c for c in comp["competitors"]}
+            comp["venue"] = summary.get("gameInfo", {}).get("venue", {})
+            for side in sides.values():
+                logos = side["team"].get("logos") or []
+                side["team"]["logo"] = next((x["href"] for x in logos if
+                                             "scoreboard" in x.get("rel", []) and "dark" not in x["rel"]), "")
+            event = dict(id=gid, date=comp["date"], competitions=[comp])
+            game = games_for_day([event], start.astimezone(BRASILIA).date())[gid]
+            season = int(header["season"]["year"])
+            team_ids = [sides[k]["team"]["id"] for k in ("away", "home")]
+        except (KeyError, IndexError, TypeError, ValueError) as exc:
+            raise HTTPException(503, "Ficha da partida indisponível na ESPN.") from exc
+        now = datetime.now(BRASILIA)
+        groups = await asyncio.gather(*(roster(client, summary, tid, comp["status"]["type"]["state"],
+                                               start > now) for tid in team_ids))
+    return dict(game=game, season=season, away=groups[0], home=groups[1], updated_at=now)
 
 
 if DIST.is_dir():
