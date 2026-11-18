@@ -35,7 +35,7 @@ class PlayerAvailability(unittest.IsolatedAsyncioTestCase):
         away, home = self.groups
         self.assertEqual([(p["status"], p["status_at"]) for p in away["players"]],
                          [("Fora", before), ("Suspenso", before)])
-        self.assertEqual([p["status"] for p in home["players"]], ["Questionável", "Não listado no boletim"])
+        self.assertEqual([p["status"] for p in home["players"]], ["Questionável", "Sem restrição reportada"])
         self.assertEqual(home["players"][1]["status_url"], "before")
         rows = [dict(PRA=10, PTS=6, AST=2, REB=2)] * 5
         with patch("hot_players.season_history", AsyncMock(return_value=rows)) as history:
@@ -92,5 +92,5 @@ class PlayerAvailability(unittest.IsolatedAsyncioTestCase):
         pending, unlisted = (g["players"][0] for g in self.groups)
         self.assertEqual(pending["status"], "Desconhecido")
         self.assertIn("ainda não enviou", pending["status_note"])
-        self.assertEqual(unlisted["status"], "Não listado no boletim")
+        self.assertEqual(unlisted["status"], "Sem restrição reportada")
         self.assertEqual(unlisted["status_at"], self.tip)

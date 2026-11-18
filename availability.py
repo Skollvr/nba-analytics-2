@@ -174,7 +174,7 @@ async def apply_availability(game, groups, team_ids, summary, season, now):
                 status, stamp = injury
                 source, link = "ESPN", f"https://www.espn.com/nba/game/_/gameId/{game.id}"
             elif coverage == "submitted":
-                status = "Não listado no boletim"
+                status = "Sem restrição reportada"
                 note = "A participação do atleta ainda não está confirmada."
                 source, link, stamp = "NBA", url, published
             elif coverage == "pending":
