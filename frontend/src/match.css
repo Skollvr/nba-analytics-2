@@ -329,3 +329,26 @@
     font-size: 11px;
   }
 }
+.stat-groups {
+  display: flex;
+  gap: 4px;
+  margin: 15px 0 8px;
+  flex-wrap: wrap;
+}
+.stat-groups button {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 6px 11px;
+  font-size: 12px;
+}
+.stat-groups button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.metric-grid.shooting {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.log-scroll:focus-visible {
+  outline: 2px solid var(--green);
+}

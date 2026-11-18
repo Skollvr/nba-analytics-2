@@ -9,6 +9,16 @@ import {
 } from "lucide-react";
 import type { Game } from "./main";
 
+import {
+  labels as metrics,
+  groups,
+  summarize,
+  isRatio,
+  formatted,
+  type Stats,
+  type Metric,
+} from "./playerMetrics";
+
 type Player = {
   id: string;
   name: string;
@@ -23,14 +33,7 @@ type Match = {
   home: Squad;
   updated_at: string;
 };
-const metrics = {
-  PTS: "Pontos",
-  REB: "Rebotes",
-  AST: "Assistências",
-  MIN: "Minutos",
-};
-type Metric = keyof typeof metrics;
-type Row = Record<Metric, number | null> & {
+type Row = Stats & {
   id: string;
   start: string;
   team: string | null;
@@ -43,10 +46,10 @@ const date = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     timeZone: "America/Sao_Paulo",
     ...opts,
   });
-const value = (n: number | null, digits = 0) =>
-  n === null
-    ? "—"
-    : n.toLocaleString("pt-BR", { maximumFractionDigits: digits });
+const pair = (
+  made: number | null | undefined,
+  attempts: number | null | undefined,
+) => (made == null || attempts == null ? "—" : made + "/" + attempts);
 const stamp = (iso: string) =>
   date(iso, {
     day: "2-digit",
@@ -118,7 +121,22 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
   const [windowSize, setWindow] = useState(5),
     [metric, setMetric] = useState<Metric>("PTS");
   const rows = data?.games.slice(0, windowSize) ?? [];
-  const peak = Math.max(1, ...rows.map((g) => g[metric] ?? 0));
+  const group = (Object.keys(groups) as (keyof typeof groups)[]).find((k) =>
+    (groups[k] as readonly Metric[]).includes(metric),
+  )!;
+  const chart = rows
+    .slice()
+    .reverse()
+    .map((r) => ({ game: r, stat: summarize([r], metric).mean }));
+  const peak = isRatio(metric)
+    ? 100
+    : Math.max(1, ...chart.map((item) => item.stat ?? 0));
+  const columns =
+    group === "Resumo"
+      ? (["MIN", "PTS", "REB", "AST"] as const)
+      : group === "Arremessos"
+        ? (["FG", "3PT", "FT"] as const)
+        : groups.Complementares;
   return (
     <section className="athlete-body" aria-label="Histórico do atleta">
       <div className="athlete-title">
@@ -147,7 +165,7 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
       ) : (
         <>
           <div className="sample-control">
-            <h3>Médias por jogo</h3>
+            <h3>Estatísticas do jogador</h3>
             <select
               aria-label="Quantidade de jogos"
               value={windowSize}
@@ -163,11 +181,33 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
             confronto · Temporada {match.season - 1}/
             {String(match.season).slice(-2)}
           </p>
-          <div className="metric-grid">
-            {(Object.keys(metrics) as Metric[]).map((key) => {
-              const nums = rows
-                .map((r) => r[key])
-                .filter((n): n is number => n !== null);
+          <div
+            className="stat-groups"
+            role="group"
+            aria-label="Grupo de estatísticas"
+          >
+            {(Object.keys(groups) as (keyof typeof groups)[]).map((k) => (
+              <button
+                key={k}
+                aria-pressed={group === k}
+                onClick={() => setMetric(groups[k][0])}
+              >
+                {k}
+              </button>
+            ))}
+          </div>
+          <p className="sample-note">
+            {group === "Arremessos"
+              ? "Acertos e tentativas por jogo · Aproveitamento calculado pelo total de tentativas"
+              : "Médias por jogo"}
+          </p>
+          <div
+            className={
+              "metric-grid " + (group === "Arremessos" ? "shooting" : "")
+            }
+          >
+            {groups[group].map((key) => {
+              const { mean, valid } = summarize(rows, key);
               return (
                 <button
                   key={key}
@@ -175,18 +215,17 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
                   className={metric === key ? "chosen" : ""}
                   onClick={() => setMetric(key)}
                 >
-                  <span>{metrics[key]}</span>
-                  <strong>
-                    {value(
-                      nums.length
-                        ? nums.reduce((a, b) => a + b, 0) / nums.length
-                        : null,
-                      1,
+                  <span>
+                    {group === "Resumo" ? (
+                      metrics[key]
+                    ) : (
+                      <>
+                        <b>{key}</b> · {metrics[key]}
+                      </>
                     )}
-                  </strong>
-                  {nums.length !== rows.length && (
-                    <small>{nums.length} válidos</small>
-                  )}
+                  </span>
+                  <strong>{formatted(mean, isRatio(key))}</strong>
+                  {valid !== rows.length && <small>{valid} válidos</small>}
                 </button>
               );
             })}
@@ -195,35 +234,28 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
             <h3>{metrics[metric]} por partida</h3>
           </div>
           <div className="form-chart">
-            {rows
-              .slice()
-              .reverse()
-              .map((r) => (
-                <div key={r.id} className="chart-column">
-                  <strong>{value(r[metric], 1)}</strong>
-                  <div className="bar-track">
-                    <div
-                      style={{ height: ((r[metric] ?? 0) / peak) * 100 + "%" }}
-                    />
-                  </div>
-                  <small>{r.opponent ?? "—"}</small>
+            {chart.map(({ game: r, stat }) => (
+              <div key={r.id} className="chart-column">
+                <strong>{formatted(stat, isRatio(metric))}</strong>
+                <div className="bar-track">
+                  <div style={{ height: ((stat ?? 0) / peak) * 100 + "%" }} />
                 </div>
-              ))}
+                <small>{r.opponent ?? "—"}</small>
+              </div>
+            ))}
           </div>
           <h3>Histórico recente</h3>
+          {group === "Arremessos" && (
+            <p className="sample-note">
+              Arremessos de quadra (FG), de três (3PT) e lances livres (FT) em
+              acertos/tentativas.
+            </p>
+          )}
           <div className="log-scroll">
             <table className="log">
               <thead>
                 <tr>
-                  {[
-                    "Data",
-                    "Confronto",
-                    "MIN",
-                    "PTS",
-                    "REB",
-                    "AST",
-                    "Súmula",
-                  ].map((h) => (
+                  {["Data", "Confronto", ...columns, "Súmula"].map((h) => (
                     <th key={h}>{h}</th>
                   ))}
                 </tr>
@@ -237,8 +269,16 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
                     <td>
                       {r.team ?? "—"} {r.home ? "×" : "@"} {r.opponent ?? "—"}
                     </td>
-                    {(["MIN", "PTS", "REB", "AST"] as Metric[]).map((m) => (
-                      <td key={m}>{value(r[m], 1)}</td>
+                    {columns.map((m) => (
+                      <td key={m}>
+                        {m === "FG"
+                          ? pair(r.FGM, r.FGA)
+                          : m === "3PT"
+                            ? pair(r["3PM"], r["3PA"])
+                            : m === "FT"
+                              ? pair(r.FTM, r.FTA)
+                              : formatted(r[m])}
+                      </td>
                     ))}
                     <td>
                       <a

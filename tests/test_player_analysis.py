@@ -2,10 +2,27 @@ from datetime import datetime, timezone
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from player_analysis import recent_games, roster
+from player_analysis import player_stats, recent_games, roster
 
 
 class PlayerHistory(unittest.TestCase):
+    def test_shots_use_counts_and_preserve_observed_zero(self):
+        stats = player_stats({"FG":"7-12", "FG%":"58.3", "3PT":"4-8", "3P%":"50.0",
+                              "FT":"0-0", "PTS":"24", "REB":"1", "AST":"9", "BLK":"0"})
+        self.assertEqual([stats[k] for k in ("FGM","FGA","3PM","3PA","FTM","FTA")], [7,12,4,8,0,0])
+        self.assertEqual(stats["PRA"], 34)
+        self.assertEqual(stats["BLK"], 0)
+        self.assertIsNone(stats["STL"])
+
+    def test_incomplete_or_invalid_shots_remain_missing(self):
+        for raw in (None, "--", "38.5", "8-4"):
+            with self.subTest(raw=raw):
+                stats = player_stats({"FG":raw, "FG%":"50.0", "3PT":"0-4", "PTS":"10"})
+                self.assertIsNone(stats["FGM"])
+                self.assertIsNone(stats["FGA"])
+                self.assertIsNone(stats["PRA"])
+                self.assertEqual(stats["3PM"], 0)
+
     def test_transfer_missing_zero_and_pregame_cutoff(self):
         cutoff = datetime(2026, 11, 19, tzinfo=timezone.utc)
         rows, events = [], {}

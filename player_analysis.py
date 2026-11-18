@@ -80,6 +80,25 @@ def number(value, minutes=False):
         return None
 
 
+def shot_pair(value):
+    """ESPN reports made-attempted separately from its rounded percentage."""
+    made, sep, attempts = str(value).partition("-")
+    if not sep or not made.strip().isdecimal() or not attempts.strip().isdecimal():
+        return None, None
+    made, attempts = int(made), int(attempts)
+    return (made, attempts) if made <= attempts else (None, None)
+
+
+def player_stats(stats):
+    values = {key: number(stats.get(key), key == "MIN")
+              for key in ("PTS", "REB", "AST", "MIN", "STL", "BLK", "TO")}
+    parts = [values[key] for key in ("PTS", "REB", "AST")]
+    values["PRA"] = sum(parts) if None not in parts else None
+    for label, made, attempts in (("FG", "FGM", "FGA"), ("3PT", "3PM", "3PA"), ("FT", "FTM", "FTA")):
+        values[made], values[attempts] = shot_pair(stats.get(label))
+    return values
+
+
 def recent_games(data, before):
     labels = data.get("labels", [])
     events = data.get("events") or {}
@@ -99,7 +118,7 @@ def recent_games(data, before):
                 if not eid.isdecimal() or start.tzinfo is None or start >= before:
                     continue
                 stats = dict(zip(labels, entry.get("stats") or []))
-                values = {m: number(stats.get(m), m == "MIN") for m in ("PTS", "REB", "AST", "MIN")}
+                values = player_stats(stats)
                 if values["MIN"] == 0 or all(v is None for v in values.values()):
                     continue
                 rows[eid] = dict(id=eid, start=start, team=(meta.get("team") or {}).get("abbreviation"),
