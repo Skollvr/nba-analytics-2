@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export function useFeed<T>(url: string) {
+export function useFeed<T>(url: string, autoRefresh = false) {
   const [result, setResult] = useState<{
     url: string;
     data: T | null;
@@ -18,8 +18,14 @@ export function useFeed<T>(url: string) {
       .catch(() => {
         if (!abort.signal.aborted) setResult({ url, data: null, error: true });
       });
-    return () => abort.abort();
-  }, [url, tries]);
+    const timer = autoRefresh ? window.setInterval(() => {
+      if (document.visibilityState === "visible") setTries((n) => n + 1);
+    }, 180_000) : undefined;
+    return () => {
+      abort.abort();
+      window.clearInterval(timer);
+    };
+  }, [url, tries, autoRefresh]);
   return {
     data: result?.url === url ? result.data : null,
     error: result?.url === url && result.error,

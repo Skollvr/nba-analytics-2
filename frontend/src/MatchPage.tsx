@@ -29,6 +29,7 @@ type Player = {
   status_url: string | null;
   status_source: string | null;
   status_at: string | null;
+  status_note: string | null;
   jersey: string | null;
   position: string;
 };
@@ -151,8 +152,9 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
               </>
             )}
             {player.status_at && (
-              <small>{stamp(player.status_at)} de Brasília</small>
+              <small>Atualização de {stamp(player.status_at)} de Brasília</small>
             )}
+            {player.status_note && <small>{player.status_note}</small>}
           </p>
         </div>
         <img
@@ -445,6 +447,7 @@ export function MatchPage({
 }) {
   const { data, error, retry } = useFeed<Match>(
     "/api/partidas/" + encodeURIComponent(id),
+    true,
   );
   const backHref = data
     ? "/?data=" + data.game.starts_at.slice(0, 10)

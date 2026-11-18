@@ -27,6 +27,7 @@ function Leaders({ gameId }: { gameId: string }) {
   const [category, select] = useState<Category>("PRA");
   const { data, error, retry } = useFeed<Highlights>(
     "/api/partidas/" + gameId + "/destaques",
+    true,
   );
   if (!data)
     return (
