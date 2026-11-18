@@ -1,4 +1,27 @@
-# NBA Analytics 2.0 · Prova de paridade do Matchup V4
+# NBA Analytics 2.0
+
+A tela **Jogos do dia** consulta o placar da ESPN, organiza a agenda no fuso de Brasília e permite ver equipes, placar, arena e situação de cada confronto. A data selecionada fica na URL para compartilhamento. Use **Atualizar** para consultar novamente. Uma resposta parcial é sinalizada na tela.
+
+## Executar o piloto
+
+Na raiz do projeto, com Python 3.12 e Node 24:
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+npm ci --prefix frontend
+npm --prefix frontend run build
+uvicorn agenda:app --port 8000
+```
+
+Abra `http://localhost:8000`. A API está em `/api/agenda?data=2026-11-18`. Rode `python -m unittest discover -s tests -v` para verificar a agenda e a paridade do motor.
+
+## Publicação no Render
+
+O arquivo `render.yaml` configura um único serviço web gratuito que serve o React e a API FastAPI. O deploy requer que o repositório independente esteja em um provedor Git conectado à conta Render. No painel Render, crie um **Blueprint** a partir desse repositório e confirme o plano **Free**. O piloto consulta a ESPN sem chave e usa a memória durante cada requisição. A publicação pública e a criação de contas são etapas externas ao build local.
+
+## Prova de paridade do Matchup V4
 
 O núcleo Python reproduziu as sete métricas do V4 em 12 cenários pré-jogo congelados. Em 84 comparações de projeção, 75 retornaram números e nove retornaram indisponível nas duas implementações. A maior diferença numérica foi de 7,11 × 10⁻¹⁵, abaixo da tolerância absoluta acordada de 0,000001. Ao conferir o histórico do commit de referência, a avaliação de meta, acerto e déficit coincidiu para as 23.709 previsões, incluindo 18.781 com resultado.
 
@@ -29,7 +52,7 @@ A avaliação conserva a projeção decimal. Para 27,4 PTS, linha 27,5 e resulta
 Na raiz deste projeto, com Python 3.11 ou superior, execute:
 
 ```sh
-python3 -B -m unittest discover -s tests -v
+python3 -B -m unittest discover -s tests -p test_parity.py -v
 ```
 
 O teste usa apenas a biblioteca padrão e os arquivos locais. As entradas em `fixtures/` descrevem partidas e perfis defensivos sintéticos. O arquivo `reference.json` contém as saídas do legado. O módulo `matchup.py` calcula as novas saídas sem importar o legado ou ler as respostas esperadas.

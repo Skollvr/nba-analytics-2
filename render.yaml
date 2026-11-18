@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: nba-analytics-2
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && npm ci --prefix frontend --include=dev && npm --prefix frontend run build
+    startCommand: uvicorn agenda:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
