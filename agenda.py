@@ -8,12 +8,14 @@ import ssl
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
+from async_lru import alru_cache
 import httpx
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+from hot_players import matchup_rankings
 from player_analysis import EspnID, NBA, TLS, fetch, roster, router
 
 BRASILIA = ZoneInfo("America/Sao_Paulo")
@@ -152,8 +154,8 @@ def health():
 app.include_router(router)
 
 
-@app.get("/api/partidas/{gid}")
-async def matchup_page(gid: EspnID):
+@alru_cache(maxsize=64, ttl=90)
+async def load_matchup(gid: str):
     async with httpx.AsyncClient(timeout=12, verify=TLS) as client:
         summary = await fetch(client, f"{NBA}/summary", event=gid)
         try:
@@ -176,6 +178,21 @@ async def matchup_page(gid: EspnID):
         groups = await asyncio.gather(*(roster(client, summary, tid, comp["status"]["type"]["state"],
                                                start > now) for tid in team_ids))
     return dict(game=game, season=season, away=groups[0], home=groups[1], updated_at=now)
+
+
+@app.get("/api/partidas/{gid}")
+async def matchup_page(gid: EspnID):
+    return await load_matchup(gid)
+
+
+@alru_cache(maxsize=64, ttl=180)
+async def load_rankings(gid: str):
+    return await matchup_rankings(await load_matchup(gid))
+
+
+@app.get("/api/partidas/{gid}/destaques")
+async def highlights(gid: EspnID):
+    return await load_rankings(gid)
 
 
 if DIST.is_dir():

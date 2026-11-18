@@ -1,0 +1,121 @@
+.heat {
+  color: #203a2f;
+}
+.heat-card {
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+}
+.heat-card + .card-foot {
+  margin-top: 0;
+}
+.heat-full {
+  margin-top: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.heat-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  padding: 12px 17px;
+  color: var(--green);
+}
+.heat-toggle strong {
+  font-size: 13px;
+}
+.heat-toggle svg:first-child {
+  color: #bc532b;
+}
+.heat-toggle svg:last-child {
+  margin-left: auto;
+}
+.heat-toggle .flipped {
+  transform: rotate(180deg);
+}
+.heat-full .heat-toggle strong {
+  font: 600 25px var(--cond);
+}
+.heat-state,
+.heat-body {
+  padding: 0 16px 12px;
+}
+.heat-state,
+.heat-caption {
+  font-size: 11px;
+  color: #51675a;
+}
+.heat-state button {
+  text-decoration: underline;
+}
+.heat-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.heat-filters button {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 11px;
+  padding: 5px 9px;
+}
+.heat-filters [aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.heat-caption {
+  margin: 8px 0 0;
+}
+.heat-leaders {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+}
+.heat-leaders li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.heat-rank {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  background: #f0f2eb;
+  border-radius: 6px;
+  font: 600 16px var(--cond);
+}
+.heat-leaders li:first-child .heat-rank {
+  color: #924116;
+  background: #f9e4d4;
+}
+.heat-leaders strong {
+  display: block;
+  font-size: 13px;
+}
+.heat-leaders small {
+  font:
+    600 10px "Manrope Variable",
+    sans-serif;
+  color: #577062;
+}
+.heat-leaders b {
+  margin-left: auto;
+  white-space: nowrap;
+  font: 600 23px var(--cond);
+}
+@media (min-width: 800px) {
+  .heat-full .heat-leaders {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .heat-full .heat-leaders li {
+    padding: 11px 0;
+  }
+}

@@ -127,16 +127,21 @@ def recent_games(data, before):
     return sorted(rows.values(), key=lambda r: r["start"], reverse=True)[:10]
 
 
+async def season_history(client, pid, season, before):
+    data = await fetch(client, f"{ATHLETES}/{pid}/gamelog", season=season)
+    if "seasonTypes" not in data:
+        raise HTTPException(503, "Histórico indisponível na ESPN.")
+    return recent_games(data, before)
+
+
 @router.get("/api/jogadores/{pid}/historico")
 async def history(pid: EspnID, temporada: Annotated[int, Query(ge=1947, le=2100)], antes: datetime):
     if antes.tzinfo is None:
         raise HTTPException(422, "Informe o fuso do início da partida.")
     async with httpx.AsyncClient(timeout=10, verify=TLS) as client:
-        data = await fetch(client, f"{ATHLETES}/{pid}/gamelog", season=temporada)
-    if "seasonTypes" not in data:
-        raise HTTPException(503, "Histórico indisponível na ESPN.")
-    now = datetime.now(timezone.utc)
-    return dict(games=recent_games(data, min(now, antes)), updated_at=now)
+        now = datetime.now(timezone.utc)
+        games = await season_history(client, pid, temporada, min(now, antes))
+    return dict(games=games, updated_at=now)
 
 
 @router.get("/api/jogadores/{pid}/foto", include_in_schema=False)

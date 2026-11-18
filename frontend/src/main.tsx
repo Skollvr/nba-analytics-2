@@ -1,3 +1,4 @@
+import { TopThree } from "./TopThree";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -133,6 +134,7 @@ function Card({ game, open }: { game: Game; open: () => void }) {
         <TeamRow team={game.away} scores={scores} />
         <TeamRow team={game.home} scores={scores} />
       </div>
+      <TopThree gameId={game.id} />
       <button
         className="card-foot"
         onClick={open}
