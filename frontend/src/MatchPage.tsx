@@ -337,6 +337,7 @@ function Analysis({ match }: { match: Match }) {
               <label className="mobile-select">
                 Jogador
                 <select
+                  aria-label="Jogador"
                   value={player.id}
                   onChange={(e) => setId(e.target.value)}
                 >
