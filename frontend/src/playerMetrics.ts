@@ -9,6 +9,8 @@ export const labels = {
   "3PM": "Cestas de três",
   "3PA": "Tentativas de três",
   "3P%": "Aproveitamento de três",
+  "2FGA": "Tentativas de dois pontos",
+  "2FGM": "Cestas de dois pontos",
   FTM: "Lances livres feitos",
   FTA: "Lances livres tentados",
   "FT%": "Aproveitamento nos lances livres",
@@ -19,7 +21,7 @@ export const labels = {
 };
 export const groups = {
   Resumo: ["PTS", "REB", "AST", "MIN"],
-  Arremessos: ["FGM", "FGA", "FG%", "3PM", "3PA", "3P%", "FTM", "FTA", "FT%"],
+  Arremessos: ["FGM", "FGA", "FG%", "2FGM", "2FGA", "3PM", "3PA", "3P%", "FTM", "FTA", "FT%"],
   Complementares: ["PRA", "STL", "BLK", "TO"],
 } as const;
 export type Metric = keyof typeof labels;

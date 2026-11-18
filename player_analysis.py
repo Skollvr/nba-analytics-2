@@ -96,6 +96,12 @@ def player_stats(stats):
     values["PRA"] = sum(parts) if None not in parts else None
     for label, made, attempts in (("FG", "FGM", "FGA"), ("3PT", "3PM", "3PA"), ("FT", "FTM", "FTA")):
         values[made], values[attempts] = shot_pair(stats.get(label))
+    values["2FGM"] = values["2FGA"] = None
+    if values["FGM"] is not None and values["3PM"] is not None:
+        made = values["FGM"] - values["3PM"]
+        attempts = values["FGA"] - values["3PA"]
+        if 0 <= made <= attempts:
+            values["2FGM"], values["2FGA"] = made, attempts
     return values
 
 

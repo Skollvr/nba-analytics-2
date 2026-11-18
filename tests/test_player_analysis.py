@@ -23,6 +23,12 @@ class PlayerHistory(unittest.TestCase):
                 self.assertIsNone(stats["PRA"])
                 self.assertEqual(stats["3PM"], 0)
 
+    def test_two_point_breakdown(self):
+        for fg, three, expected in [("7-12", "4-8", (3, 4)), ("3-5", "3-5", (0, 0)),
+                                    ("4-4", "0-2", (None, None)), ("1-5", None, (None, None))]:
+            values = player_stats({"FG": fg, "3PT": three})
+            self.assertEqual((values["2FGM"], values["2FGA"]), expected)
+
     def test_transfer_missing_zero_and_pregame_cutoff(self):
         cutoff = datetime(2026, 11, 19, tzinfo=timezone.utc)
         rows, events = [], {}

@@ -126,7 +126,7 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
     group === "Resumo"
       ? (["MIN", "PTS", "REB", "AST"] as const)
       : group === "Arremessos"
-        ? (["FG", "3PT", "FT"] as const)
+        ? (["FG", "2PT", "3PT", "FT"] as const)
         : groups.Complementares;
   return (
     <section className="athlete-body" aria-label="Histórico do atleta">
@@ -260,7 +260,7 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
           <h3>Histórico recente</h3>
           {group === "Arremessos" && (
             <p className="sample-note">
-              Arremessos de quadra (FG), de três (3PT) e lances livres (FT) em
+              Arremessos de quadra (FG), de dois (2PT), de três (3PT) e lances livres (FT) em
               acertos/tentativas.
             </p>
           )}
@@ -288,6 +288,8 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
                       <td key={m}>
                         {m === "FG"
                           ? pair(r.FGM, r.FGA)
+                          : m === "2PT"
+                            ? pair(r["2FGM"], r["2FGA"])
                           : m === "3PT"
                             ? pair(r["3PM"], r["3PA"])
                             : m === "FT"

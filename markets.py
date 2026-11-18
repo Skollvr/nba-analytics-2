@@ -12,6 +12,7 @@ from player_analysis import TLS
 
 BOOKS = {"betmgm": "BetMGM", "fanduel": "FanDuel"}
 METRICS = dict(points="PTS", rebounds="REB", assists="AST", threePointersMade="3PM",
+               twoPointersMade="2FGM", twoPointersAttempted="2FGA",
                fieldGoalsAttempted="FGA", threePointersAttempted="3PA")
 METRICS["points+rebounds+assists"] = "PRA"
 BRT = ZoneInfo("America/Sao_Paulo")
