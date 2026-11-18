@@ -1,0 +1,52 @@
+import { useState } from "react";
+import { useFeed } from "./useFeed";
+import { lineHistory, markets, type Market } from "./lineHistory";
+import { labels, type Stats } from "./playerMetrics";
+import "./markets.css";
+
+type Quote = {player: string; metric: Market; book: string; line: number; over: number|null; under: number|null; updated_at: string|null};
+type Feed = { quotes: Quote[]; message: string|null };
+const number = (n: number) => n.toLocaleString("pt-BR", {maximumFractionDigits:3});
+
+export function PlayerMarkets({game, player, history}: {game:string; player:string; history?:Stats[]}) {
+  const {data,error,retry} = useFeed<Feed>("/api/partidas/"+game+"/linhas", true);
+  const [metric,setMetric] = useState<Market>("PTS");
+  const [source,setSource] = useState("Automática");
+  const [manual,setManual] = useState("");
+  const [size,setSize] = useState(5);
+  const offers = data?.quotes.filter(q => q.player === player && q.metric === metric) ?? [];
+  const books = [...new Set(offers.map(q => q.book))].sort();
+  const book = source === "Manual" || books.includes(source) ? source : books[0];
+  const manualMode = book === "Manual";
+  const custom = /^\d+(?:[.,]\d+)?$/.test(manual.trim()) ? Number(manual.replace(",",".")) : NaN;
+  const lines = manualMode ? (Number.isFinite(custom) && custom > 0 ? [custom] : []) :
+    offers.filter(q => q.book === book).map(q => q.line);
+  const rows = history?.slice(0,size);
+  return <section className="player-markets" aria-label="Linhas e odds">
+    <h3>Linhas e odds</h3>
+    <div className="market-controls">
+      <label>Fundamento<select value={metric} onChange={e=>{setMetric(e.target.value as Market);setManual("");}}>
+        {markets.map(m=><option key={m} value={m}>{m} · {labels[m]}</option>)}</select></label>
+      <label>Fonte<select value={book ?? ""} onChange={e=>setSource(e.target.value)}>
+        {!books.length && <option value="">SportsGameOdds</option>}
+        {books.map(b=><option key={b}>{b}</option>)}<option value="Manual">Linha manual</option></select></label>
+      <label>Histórico<select value={size} onChange={e=>setSize(Number(e.target.value))}>
+        <option value={5}>Últimos 5 jogos</option><option value={10}>Últimos 10 jogos</option></select></label>
+      {manualMode && <label>Linha manual<input inputMode="decimal" placeholder="Ex. 19,5" value={manual} onChange={e=>setManual(e.target.value)}/></label>}
+    </div>
+    {!manualMode && !lines.length && <p>{data?.message ?? (error ? "Erro ao consultar as linhas." : data ? "Sem oferta para este fundamento e atleta." : "Consultando linhas…")} {error && <button onClick={retry}>Tentar novamente</button>}</p>}
+    {manualMode && manual && !lines.length && <p>Informe uma linha maior que zero.</p>}
+    {lines.map(line=>{
+      const q = manualMode ? undefined : offers.find(o=>o.book===book && o.line===line);
+      const tally = lineHistory(rows ?? [],metric,line);
+      return <div className="market-result" key={line}>
+        <b>{manualMode ? "Linha manual" : book} · {number(line)} {metric}</b>
+        {q && <p>Odds decimais · Over {q.over == null ? "—" : number(q.over)} · Under {q.under == null ? "—" : number(q.under)}<br/>
+          SportsGameOdds · {q.updated_at ? new Date(q.updated_at).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})+" de Brasília" : "Horário de atualização indisponível"}</p>}
+        {tally.valid ? <p><strong>Acima em {tally.over} de {tally.valid} jogos ({number(Math.round(100*tally.over/tally.valid))}%)</strong><br/>
+          Abaixo em {tally.under} · Igual em {tally.push} · {rows!.length-tally.valid} sem dado</p> : <p>Sem atuações válidas para comparar.</p>}
+      </div>;
+    })}
+    {!!lines.length && <small>Comparação das atuações anteriores com a linha selecionada.</small>}
+  </section>;
+}

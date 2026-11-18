@@ -1,3 +1,4 @@
+import { PlayerMarkets } from "./PlayerMarkets";
 import { useFeed } from "./useFeed";
 import { Header } from "./Header";
 import { TopThree } from "./TopThree";
@@ -316,6 +317,7 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
           </div>
         </>
       )}
+      <PlayerMarkets game={match.game.id} player={player.id} history={data?.games} />
       {data && (
         <p className="sample-note updated">
           Fonte: ESPN · Consulta em {stamp(data.updated_at)} de Brasília

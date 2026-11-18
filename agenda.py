@@ -16,6 +16,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 
 from availability import apply_availability
+from markets import market_feed
 from hot_players import matchup_rankings
 from player_analysis import EspnID, NBA, TLS, fetch, roster, router
 
@@ -195,6 +196,11 @@ async def load_rankings(gid: str):
 @app.get("/api/partidas/{gid}/destaques")
 async def highlights(gid: EspnID):
     return await load_rankings(gid)
+
+
+@app.get("/api/partidas/{gid}/linhas")
+async def lines(gid: EspnID):
+    return await market_feed(await load_matchup(gid))
 
 
 if DIST.is_dir():

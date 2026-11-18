@@ -69,3 +69,7 @@ O gerador lê o commit fixo com Git, extrai o código em um diretório temporár
 ## Alcance da prova
 
 Os casos exercitam o cálculo a partir de jogos da temporada já normalizados, status de lesão já resolvido e perfis de defesa fornecidos. A identificação entre provedores, o parser dos boletins, a geração dos percentis defensivos, a captura em tempo real e a interface ficam para fases futuras. A verificação histórica parte das projeções congeladas e confere sua avaliação. Os arquivos antigos não contêm todos os insumos para recalcular cada projeção original. Nenhum histórico foi importado para um banco ou enviado para fora do ambiente.
+
+## Linhas e odds no perfil
+
+O servidor consulta a SportsGameOdds v2 com a variável de ambiente `SPORTSGAMEODDS_API_KEY`. No Render, essa variável pertence ao serviço web, em **Environment**. As consultas de BetMGM e FanDuel compartilham um cache de cinco minutos por data. O perfil permite selecionar fundamento, casa ou linha manual e comparar a linha escolhida com as últimas cinco ou dez atuações pré-jogo. A contagem usa os jogos com estatística observada e separa valores acima, abaixo e iguais à linha.
