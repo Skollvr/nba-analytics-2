@@ -56,3 +56,15 @@
 .radar-trend {margin-top:6px;font-size:12px;font-weight:normal}
 .radar-trend summary {width:fit-content;cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:4px 7px}
 .radar-trend p {margin:6px 0;line-height:1.5}
+
+.radar-trend {--trend-ink:#495569;--trend-fill:#edf0f4}
+.radar-trend[data-tone=up] {--trend-ink:#11613c;--trend-fill:#dff5e9}
+.radar-trend[data-tone=down] {--trend-ink:#962c3f;--trend-fill:#ffeaed}
+.radar-trend[data-tone=persistent] {--trend-ink:#613699;--trend-fill:#f1eaff}
+.radar-trend[data-tone=steady] {--trend-ink:#245985;--trend-fill:#e5f2ff}
+[data-theme=dark] .radar-trend {--trend-ink:#c9d2df;--trend-fill:#2b3747}
+[data-theme=dark] .radar-trend[data-tone=up] {--trend-ink:#8ee8b7;--trend-fill:#173b30}
+[data-theme=dark] .radar-trend[data-tone=down] {--trend-ink:#ffadb8;--trend-fill:#482832}
+[data-theme=dark] .radar-trend[data-tone=persistent] {--trend-ink:#dcc1ff;--trend-fill:#372947}
+[data-theme=dark] .radar-trend[data-tone=steady] {--trend-ink:#aacefa;--trend-fill:#223950}
+.radar-trend summary {color:var(--trend-ink);background:var(--trend-fill);border-color:color-mix(in srgb,var(--trend-ink) 45%,var(--trend-fill));font-weight:600}

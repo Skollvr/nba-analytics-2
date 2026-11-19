@@ -37,12 +37,12 @@ export function radarSamples<T extends Stats>(history: T[], metric: Market, line
 
 export function radarTrend(previous: ReturnType<typeof lineHistory>, recent: ReturnType<typeof lineHistory>, side: "over" | "under") {
   if (previous.valid !== 5 || recent.valid !== 5)
-    return { label: "Amostra insuficiente", reason: "A comparação exige cinco valores válidos em cada período." };
+    return { tone: "neutral", label: "Amostra insuficiente", reason: "A comparação exige cinco valores válidos em cada período." };
   const first = previous[side], last = recent[side];
   const delta = last - first;
   const high = first >= 4 && last >= 4;
   if (delta === 0)
-    return { label: high ? "Persistente" : "→ Frequência mantida",
+    return { tone: high ? "persistent" : "steady", label: high ? "Persistente" : "→ Frequência mantida",
       reason: high ? "Pelo menos quatro acertos em cada bloco, com a mesma frequência." : "Mesmo número de acertos nos dois blocos." };
   const change = Math.abs(delta);
   const label = delta > 0
@@ -50,5 +50,5 @@ export function radarTrend(previous: ReturnType<typeof lineHistory>, recent: Ret
     : (change === 1 ? "↘ Leve queda" : "↓ Em queda");
   const reason = change + (change === 1 ? " acerto" : " acertos") +
     (delta > 0 ? " a mais" : " a menos") + " nos cinco recentes.";
-  return { label, reason: high ? reason + " Frequência alta nos dois períodos." : reason };
+  return { tone: delta > 0 ? "up" : "down", label, reason: high ? reason + " Frequência alta nos dois períodos." : reason };
 }

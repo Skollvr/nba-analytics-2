@@ -63,7 +63,7 @@ function Ranking({ games, metric, book, side, period, complete, day }: {
             fundamento:metric, casa:book, linha:String(quote.line), janela:period === 0 ? "5" : "10", via:"radar" }) + "#linhas";
           return <tr key={[game.id,quote.player,quote.line].join("-")}>
             <th scope="row"><a href={href}>{name} <ArrowUpRight size={13}/></a><small>{team} · {game.away.abbreviation} × {game.home.abbreviation} · {time.format(new Date(game.starts_at))}</small>
-              {loaded && <details className="radar-trend">
+              {loaded && <details className="radar-trend" name="radar-player-trend" data-tone={trend.tone}>
                 <summary>{trend.label} · <span style={{whiteSpace:"nowrap"}}>{tally(previous[side],previous.valid)} → {tally(recent[side],recent.valid)}</span></summary>
                 <p><strong>{side === "over" ? "Over" : "Under"}</strong> · 5 anteriores → 5 recentes<br/>
                   {trend.reason}</p>
