@@ -21,3 +21,16 @@ export function lineHistory(rows: Stats[], metric: Market, line: number) {
   }
   return counts;
 }
+
+export const radarPeriods = [
+  { label: "5 recentes", start: 0, end: 5 },
+  { label: "5 anteriores", start: 5, end: 10 },
+  { label: "Últimos 10", start: 0, end: 10 },
+] as const;
+
+export function radarSamples<T extends Stats>(history: T[], metric: Market, line: number) {
+  return radarPeriods.map(({ label, start, end }) => {
+    const rows = history.slice(start, end);
+    return { label, rows, ...lineHistory(rows, metric, line), size: end - start };
+  });
+}
