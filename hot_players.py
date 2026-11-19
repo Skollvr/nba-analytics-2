@@ -43,7 +43,8 @@ async def matchup_rankings(match):
             if athlete["status"] in UNAVAILABLE:
                 continue
             players[athlete["id"]] = dict(id=athlete["id"], name=athlete["name"],
-                                          team=getattr(game, side).abbreviation, status=athlete["status"])
+                                          team=getattr(game, side).abbreviation, status=athlete["status"],
+                                          status_note=athlete.get("status_note"))
     async with httpx.AsyncClient(timeout=10, verify=TLS) as client:
         async def sample(player):
             try:

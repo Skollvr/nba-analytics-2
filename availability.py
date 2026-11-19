@@ -79,7 +79,7 @@ async def report_index(season):
 
 def read_pdf(content, expected):
     with pdfplumber.open(BytesIO(content)) as doc:
-        text = "\n".join(page.extract_text(layout=True) or "" for page in doc.pages)
+        text = "\n".join(page.extract_text(layout=True, x_density=4) or "" for page in doc.pages)
     header = re.search(r"Injury\s*Report:\s*(\d{2}/\d{2}/\d{2})\s+(\d{1,2}:\d{2})\s*([AP]M)", text)
     if not header or datetime.strptime(" ".join(header.groups()), "%m/%d/%y %I:%M %p") != expected.replace(tzinfo=None):
         raise ValueError("Unexpected NBA bulletin timestamp")
@@ -181,6 +181,10 @@ async def apply_availability(game, groups, team_ids, summary, season, now):
                 note = "A equipe ainda não enviou a lista para este jogo."
                 source, link, stamp = "NBA", url, published
             else:
-                note = "Sem boletim confirmado para esta equipe neste confronto."
-            player.update(status=status or "Desconhecido", status_source=source, status_url=link,
+                if url:
+                    note = "O boletim da NBA não confirma o envio da lista desta equipe para o jogo."
+                    source, link, stamp = "NBA", url, published
+                else:
+                    note = "Não foi possível consultar um boletim válido para esta equipe e partida."
+            player.update(status=status or "Disponibilidade não confirmada", status_source=source, status_url=link,
                           status_at=stamp, status_note=note)

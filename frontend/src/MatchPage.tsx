@@ -145,7 +145,7 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
               : " · Camisa " + player.jersey}
           </p>
           <p className="availability">
-            Situação: <b>{player.status ?? "Desconhecido"}</b>
+            Situação: <b>{player.status ?? "Disponibilidade não confirmada"}</b>
             {player.status_url && (
               <>
                 {" "}

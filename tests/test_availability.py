@@ -60,7 +60,7 @@ class PlayerAvailability(unittest.IsolatedAsyncioTestCase):
         with patch("availability.latest_report", AsyncMock(return_value=(Report(), None, None))):
             await apply_availability(self.game, self.groups, ["7", "19"], summary, 2027, now)
         self.assertEqual(self.groups[0]["players"][1]["status_source"], "ESPN")
-        self.assertEqual(self.groups[1]["players"][0]["status"], "Desconhecido")
+        self.assertEqual(self.groups[1]["players"][0]["status"], "Disponibilidade não confirmada")
         self.assertNotIn(("7", "4"), espn_injuries(summary, self.tip, now))
         self.assertEqual(espn_injuries(summary, self.tip, self.tip), {})
 
@@ -90,7 +90,7 @@ class PlayerAvailability(unittest.IsolatedAsyncioTestCase):
         with patch("availability.latest_report", AsyncMock(return_value=(parse_text(text), "pdf", self.tip))):
             await apply_availability(self.game, self.groups, ["7", "19"], {}, 2027, self.tip)
         pending, unlisted = (g["players"][0] for g in self.groups)
-        self.assertEqual(pending["status"], "Desconhecido")
+        self.assertEqual(pending["status"], "Disponibilidade não confirmada")
         self.assertIn("ainda não enviou", pending["status_note"])
         self.assertEqual(unlisted["status"], "Sem restrição reportada")
         self.assertEqual(unlisted["status_at"], self.tip)

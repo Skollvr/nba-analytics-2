@@ -16,6 +16,7 @@ type Player = {
   team: string;
   average: number;
   status: string;
+  status_note?: string;
 };
 type Highlights = {
   rankings: Record<Category, Player[]>;
@@ -75,8 +76,9 @@ function Leaders({ gameId }: { gameId: string }) {
                 <strong>{p.name}</strong>
                 <small>
                   {p.team} · Situação:{" "}
-                  {(p.status ?? "Desconhecido").toLocaleLowerCase("pt-BR")}
+                  {(p.status ?? "Disponibilidade não confirmada").toLocaleLowerCase("pt-BR")}
                 </small>
+                {p.status === "Disponibilidade não confirmada" && p.status_note && <small>{p.status_note}</small>}
               </div>
               <b>
                 {p.average.toLocaleString("pt-BR", {
