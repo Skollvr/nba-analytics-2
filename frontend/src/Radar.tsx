@@ -4,7 +4,8 @@ import { Header } from "./Header";
 import type { Game } from "./main";
 import type { Quote } from "./PlayerMarkets";
 import { labels, type Stats } from "./playerMetrics";
-import { lineHistory, outcome, type Market } from "./lineHistory";
+import { lineHistory, type Market } from "./lineHistory";
+import { LineMarks } from "./LineMarks";
 import { useFeed } from "./useFeed";
 import "./radar.css";
 
@@ -18,16 +19,7 @@ function HistoryCell({rows,quote}:{rows:Stats[];quote:Quote}) {
     {(["over", "under"] as const).map(side => (
       <div className="radar-side" key={side}>
         <b>{side === "over" ? "Over" : "Under"} {h[side]}/{h.valid}</b>
-        <div className="radar-marks" aria-hidden="true">{rows.map((row, index) => {
-          const value = row[quote.metric];
-          const result = outcome(value, quote.line);
-          const hit = result === side;
-          const neutral = result === "push" || result === "missing";
-          return <i key={index} className={neutral ? "neutral" : hit ? "hit" : "miss"}
-            title={`Jogo ${index + 1} · ${value ?? "—"} ${quote.metric} · ${result === "push" ? "Igual à linha" : result === "missing" ? "Sem dado" : hit ? "Bateu" : "Não bateu"}`}>
-            {neutral ? "–" : hit ? "✓" : "×"}
-          </i>;
-        })}</div>
+        <LineMarks rows={rows} metric={quote.metric} line={quote.line} side={side} />
       </div>
     ))}
   </div>;

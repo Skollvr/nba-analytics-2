@@ -1,3 +1,4 @@
+import { LineMarks } from "./LineMarks";
 import { useEffect, useState } from "react";
 import { useFeed } from "./useFeed";
 import { lineHistory, markets, type Market } from "./lineHistory";
@@ -59,10 +60,14 @@ export function PlayerMarkets({game, player, rows, size, setSize}: MarketProps) 
         <b>{manualMode ? "Linha manual" : book==="Radar" ? radarBook+" · Radar" : book} · {number(line)} {metric}</b>
         {q && <p>Odds decimais · Over {q.over == null ? "—" : number(q.over)} · Under {q.under == null ? "—" : number(q.under)}<br/>
           SportsGameOdds · {q.updated_at ? new Date(q.updated_at).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})+" de Brasília" : "Horário de atualização indisponível"}</p>}
-        {tally.valid ? <p>
-          <strong>Over (acima) · {frequency(tally.over, tally.valid)}</strong><br/>
-          <strong>Under (abaixo) · {frequency(tally.under, tally.valid)}</strong>
-        </p> : <p>Sem atuações válidas para comparar.</p>}
+        {tally.valid ? <div>
+          {(["over", "under"] as const).map(side => (
+            <div className="radar-side" key={side}>
+              <strong>{side === "over" ? "Over (acima)" : "Under (abaixo)"} · {frequency(tally[side], tally.valid)}</strong>
+              <LineMarks rows={rows} metric={metric} line={line} side={side} />
+            </div>
+          ))}
+        </div> : <p>Sem atuações válidas para comparar.</p>}
         {rows.length > 0 && <details open={book==="Radar" || undefined}>
           <summary>Conferir jogos usados · {metric}</summary>
           <ul>{rows.map(row => {
@@ -74,6 +79,6 @@ export function PlayerMarkets({game, player, rows, size, setSize}: MarketProps) 
         </details>}
       </div>;
     })}
-    {!!lines.length && <small>Comparação das atuações anteriores com a linha selecionada.</small>}
+    {!!lines.length && <small>Do jogo mais recente ao mais antigo · ✓ bateu · × não bateu.</small>}
   </section>;
 }
