@@ -3,7 +3,7 @@ import { ArrowUpRight, Radar as RadarIcon } from "lucide-react";
 import { Header } from "./Header";
 import type { Game } from "./main";
 import { labels } from "./playerMetrics";
-import { outcome, radarPeriods, radarSamples, type Market } from "./lineHistory";
+import { outcome, radarPeriods, radarSamples, radarTrend, type Market } from "./lineHistory";
 import { LineMarks } from "./LineMarks";
 import { useFeed } from "./useFeed";
 import { useRadarLines, type Appearance, type Offer } from "./useRadarLines";
@@ -56,10 +56,18 @@ function Ranking({ games, metric, book, side, period, complete, day }: {
       <table className="ranking-table"><thead><tr><th>Jogador</th><th>Linha</th>{radarPeriods.map(p => <th key={p.label}>{p.label}</th>)}</tr></thead>
         <tbody>{rows.slice(0,limit).map(({offer,samples,loaded}) => {
           const { quote, game, name, team } = offer;
+          const [recent, previous] = samples;
+          const trend = radarTrend(previous, recent, side);
+          const tally = (hits: number, valid: number) => valid ? hits + "/" + valid : "—";
           const href = "/?" + new URLSearchParams({ partida:game.id, data:day, jogador:quote.player,
             fundamento:metric, casa:book, linha:String(quote.line), janela:period === 0 ? "5" : "10", via:"radar" }) + "#linhas";
           return <tr key={[game.id,quote.player,quote.line].join("-")}>
-            <th scope="row"><a href={href}>{name} <ArrowUpRight size={13}/></a><small>{team} · {game.away.abbreviation} × {game.home.abbreviation} · {time.format(new Date(game.starts_at))}</small></th>
+            <th scope="row"><a href={href}>{name} <ArrowUpRight size={13}/></a><small>{team} · {game.away.abbreviation} × {game.home.abbreviation} · {time.format(new Date(game.starts_at))}</small>
+              {loaded && <details className="radar-trend">
+                <summary>{trend.label}</summary>
+                <p><strong>{side === "over" ? "Over" : "Under"}</strong> · 5 anteriores → 5 recentes<br/>
+                  {tally(previous[side],previous.valid)} → {tally(recent[side],recent.valid)}<br/>{trend.reason}</p>
+              </details>}</th>
             <td className="ranking-line"><b>{quote.line.toLocaleString("pt-BR")}</b><small>{metric}</small></td>
             {samples.map((sample,i) => <td key={sample.label} data-period={sample.label} className={i === period ? "ranking-selected" : ""}>
               {loaded ? <Sample sample={sample} offer={offer} side={side}/> : "Indisponível"}</td>)}

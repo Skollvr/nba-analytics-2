@@ -34,3 +34,16 @@ export function radarSamples<T extends Stats>(history: T[], metric: Market, line
     return { label, rows, ...lineHistory(rows, metric, line), size: end - start };
   });
 }
+
+export function radarTrend(previous: ReturnType<typeof lineHistory>, recent: ReturnType<typeof lineHistory>, side: "over" | "under") {
+  if (previous.valid !== 5 || recent.valid !== 5)
+    return { label: "Amostra insuficiente", reason: "A comparação exige cinco valores válidos em cada período." };
+  const first = previous[side], last = recent[side];
+  if (first >= 4 && last >= 4)
+    return { label: "Persistente", reason: "Pelo menos quatro acertos em cada bloco de cinco jogos." };
+  if (last - first >= 3 && last >= 4)
+    return { label: "↑ Em aceleração", reason: "A frequência subiu pelo menos três acertos e chegou a quatro ou cinco nos jogos recentes." };
+  if (first - last >= 3 && first >= 4)
+    return { label: "↓ Em desaceleração", reason: "A frequência caiu pelo menos três acertos após quatro ou cinco nos jogos anteriores." };
+  return { label: "Sem tendência definida", reason: "As frequências observadas ficaram fora dos critérios de persistência, aceleração e desaceleração." };
+}

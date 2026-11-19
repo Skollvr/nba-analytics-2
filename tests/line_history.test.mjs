@@ -23,3 +23,21 @@ test("Radar conserva empates, faltantes e amostra curta na janela original", () 
   assert.deepEqual(samples.map(s => [s.over,s.under,s.push,s.valid,s.size]),
     [[1,2,1,4,5],[1,0,0,1,5],[2,2,1,5,10]]);
 });
+
+import {radarTrend} from "../frontend/src/lineHistory.ts";
+
+test("Tendências usam blocos completos e contam acertos do lado selecionado", () => {
+  function trend(first, last, side = "over") {
+    const count = values => lineHistory(values.map(PTS => ({PTS})), "PTS", 6);
+    return radarTrend(count(first), count(last), side).label;
+  }
+  const five = [7,7,7,7,7], two = [7,7,3,3,3], four = [7,7,7,7,3];
+  assert.equal(trend(two,five), "↑ Em aceleração");
+  assert.equal(trend(five,two), "↓ Em desaceleração");
+  assert.equal(trend(four,five), "Persistente");
+  assert.equal(trend(two,four), "Sem tendência definida");
+  assert.equal(trend(two,five,"under"), "Sem tendência definida");
+  assert.equal(trend(five,[3,3,3,3,6],"under"), "↑ Em aceleração");
+  assert.equal(trend(two,[7,7,7,7,null]), "Amostra insuficiente");
+  assert.equal(trend([],five), "Amostra insuficiente");
+});

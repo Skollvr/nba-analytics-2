@@ -52,3 +52,7 @@
   body:has(.radar-page) .brand sup, body:has(.radar-page) .active-nav svg {display:none}
   body:has(.radar-page) .active-nav {padding-inline:4px}
 }
+
+.radar-trend {margin-top:6px;font-size:12px;font-weight:normal}
+.radar-trend summary {width:fit-content;cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:4px 7px}
+.radar-trend p {margin:6px 0;line-height:1.5}
