@@ -64,9 +64,9 @@ function Ranking({ games, metric, book, side, period, complete, day }: {
           return <tr key={[game.id,quote.player,quote.line].join("-")}>
             <th scope="row"><a href={href}>{name} <ArrowUpRight size={13}/></a><small>{team} · {game.away.abbreviation} × {game.home.abbreviation} · {time.format(new Date(game.starts_at))}</small>
               {loaded && <details className="radar-trend">
-                <summary>{trend.label}</summary>
+                <summary>{trend.label} · <span style={{whiteSpace:"nowrap"}}>{tally(previous[side],previous.valid)} → {tally(recent[side],recent.valid)}</span></summary>
                 <p><strong>{side === "over" ? "Over" : "Under"}</strong> · 5 anteriores → 5 recentes<br/>
-                  {tally(previous[side],previous.valid)} → {tally(recent[side],recent.valid)}<br/>{trend.reason}</p>
+                  {trend.reason}</p>
               </details>}</th>
             <td className="ranking-line"><b>{quote.line.toLocaleString("pt-BR")}</b><small>{metric}</small></td>
             {samples.map((sample,i) => <td key={sample.label} data-period={sample.label} className={i === period ? "ranking-selected" : ""}>

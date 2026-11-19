@@ -32,12 +32,15 @@ test("Tendências usam blocos completos e contam acertos do lado selecionado", (
     return radarTrend(count(first), count(last), side).label;
   }
   const five = [7,7,7,7,7], two = [7,7,3,3,3], four = [7,7,7,7,3];
-  assert.equal(trend(two,five), "↑ Em aceleração");
-  assert.equal(trend(five,two), "↓ Em desaceleração");
-  assert.equal(trend(four,five), "Persistente");
-  assert.equal(trend(two,four), "Sem tendência definida");
-  assert.equal(trend(two,five,"under"), "Sem tendência definida");
-  assert.equal(trend(five,[3,3,3,3,6],"under"), "↑ Em aceleração");
+  assert.equal(trend(two,five), "↑ Em alta");
+  assert.equal(trend(five,two), "↓ Em queda");
+  assert.equal(trend(four,five), "↗ Leve alta");
+  assert.equal(trend(two,four), "↑ Em alta");
+  assert.equal(trend(two,five,"under"), "↓ Em queda");
+  assert.equal(trend(five,[3,3,3,3,6],"under"), "↑ Em alta");
   assert.equal(trend(two,[7,7,7,7,null]), "Amostra insuficiente");
+  assert.equal(trend(five,four), "↘ Leve queda");
+  assert.equal(trend(four,four), "Persistente");
+  assert.equal(trend(two,two), "→ Frequência mantida");
   assert.equal(trend([],five), "Amostra insuficiente");
 });

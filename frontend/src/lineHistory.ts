@@ -39,11 +39,16 @@ export function radarTrend(previous: ReturnType<typeof lineHistory>, recent: Ret
   if (previous.valid !== 5 || recent.valid !== 5)
     return { label: "Amostra insuficiente", reason: "A comparação exige cinco valores válidos em cada período." };
   const first = previous[side], last = recent[side];
-  if (first >= 4 && last >= 4)
-    return { label: "Persistente", reason: "Pelo menos quatro acertos em cada bloco de cinco jogos." };
-  if (last - first >= 3 && last >= 4)
-    return { label: "↑ Em aceleração", reason: "A frequência subiu pelo menos três acertos e chegou a quatro ou cinco nos jogos recentes." };
-  if (first - last >= 3 && first >= 4)
-    return { label: "↓ Em desaceleração", reason: "A frequência caiu pelo menos três acertos após quatro ou cinco nos jogos anteriores." };
-  return { label: "Sem tendência definida", reason: "As frequências observadas ficaram fora dos critérios de persistência, aceleração e desaceleração." };
+  const delta = last - first;
+  const high = first >= 4 && last >= 4;
+  if (delta === 0)
+    return { label: high ? "Persistente" : "→ Frequência mantida",
+      reason: high ? "Pelo menos quatro acertos em cada bloco, com a mesma frequência." : "Mesmo número de acertos nos dois blocos." };
+  const change = Math.abs(delta);
+  const label = delta > 0
+    ? (change === 1 ? "↗ Leve alta" : "↑ Em alta")
+    : (change === 1 ? "↘ Leve queda" : "↓ Em queda");
+  const reason = change + (change === 1 ? " acerto" : " acertos") +
+    (delta > 0 ? " a mais" : " a menos") + " nos cinco recentes.";
+  return { label, reason: high ? reason + " Frequência alta nos dois períodos." : reason };
 }
