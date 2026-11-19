@@ -4,7 +4,7 @@ import { Header } from "./Header";
 import type { Game } from "./main";
 import type { Quote } from "./PlayerMarkets";
 import { labels, type Stats } from "./playerMetrics";
-import { lineHistory, type Market } from "./lineHistory";
+import { lineHistory, outcome, type Market } from "./lineHistory";
 import { useFeed } from "./useFeed";
 import "./radar.css";
 
@@ -14,8 +14,23 @@ const metrics: Market[] = ["PTS","REB","AST","PRA","3PM"];
 function HistoryCell({rows,quote}:{rows:Stats[];quote:Quote}) {
   const h = lineHistory(rows,quote.metric,quote.line);
   if (!h.valid) return <div className="radar-sample">Sem amostra válida</div>;
-  return <div className="radar-sample"><strong>Over {h.over}/{h.valid}</strong><span>Under {h.under}/{h.valid}</span>
-    <small>{h.push} iguais · {rows.length-h.valid} sem dado</small></div>;
+  return <div className="radar-sample">
+    {(["over", "under"] as const).map(side => (
+      <div className="radar-side" key={side}>
+        <b>{side === "over" ? "Over" : "Under"} {h[side]}/{h.valid}</b>
+        <div className="radar-marks" aria-hidden="true">{rows.map((row, index) => {
+          const value = row[quote.metric];
+          const result = outcome(value, quote.line);
+          const hit = result === side;
+          const neutral = result === "push" || result === "missing";
+          return <i key={index} className={neutral ? "neutral" : hit ? "hit" : "miss"}
+            title={`Jogo ${index + 1} · ${value ?? "—"} ${quote.metric} · ${result === "push" ? "Igual à linha" : result === "missing" ? "Sem dado" : hit ? "Bateu" : "Não bateu"}`}>
+            {neutral ? "–" : hit ? "✓" : "×"}
+          </i>;
+        })}</div>
+      </div>
+    ))}
+  </div>;
 }
 function Offer({quote,game,player,season,team}:{quote:Quote;game:Game;player:Player;season:number;team:string}) {
   const query = new URLSearchParams({temporada:String(season),antes:game.starts_at});
@@ -53,6 +68,7 @@ export function Radar({day}:{day:string}) {
     <div className="market-controls radar-filters"><label>Data<input type="date" value={day} onChange={e=>{if(e.target.value) location.href="/?radar=1&data="+e.target.value}}/></label>
     <label>Fundamento<select value={metric} onChange={e=>setMetric(e.target.value as Market)}>{metrics.map(m=><option key={m} value={m}>{m} · {labels[m]}</option>)}</select></label>
     <label>Casa<select value={book} onChange={e=>setBook(e.target.value)}><option>BetMGM</option><option>FanDuel</option></select></label></div>
+    <p className="radar-key">Do jogo mais recente ao mais antigo · ✓ bateu · × não bateu</p>
     {schedule.error ? <button onClick={schedule.retry}>Recarregar agenda</button> : !schedule.data ? <p>Consultando a agenda…</p> :
     <>{schedule.data.partial && <p>Agenda parcial.</p>}{!games.length && <p>Sem jogos agendados para esta data.</p>}
     {games.map(g=><MatchLines key={g.id} game={g} metric={metric} book={book}/>)}</>}

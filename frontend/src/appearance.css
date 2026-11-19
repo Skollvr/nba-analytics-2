@@ -22,10 +22,10 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --line: #42574c;
-  --green: #32664f;
-  background: #101a15;
-  color: #e7eee7;
+  --line: #334155;
+  --green: #345570;
+  background: #0b1019;
+  color: #e6edf5;
 }
 [data-theme="dark"]
   :is(
@@ -42,8 +42,8 @@
     .sample-control select,
     .mobile-select select
   ) {
-  background: #1b2821;
-  color: #e7eee7;
+  background: #131d2b;
+  color: #e6edf5;
 }
 [data-theme="dark"]
   :is(
@@ -58,8 +58,8 @@
     .count,
     .filters button
   ) {
-  background: #293c31;
-  color: #d8e6d8;
+  background: #202e40;
+  color: #dae5f1;
 }
 [data-theme="dark"]
   :is(
@@ -73,7 +73,7 @@
     .detail-team > small,
     .detail-head .kicker
   ) {
-  color: #dfecdf;
+  color: #e1eaf3;
 }
 [data-theme="dark"]
   :is(
@@ -90,7 +90,7 @@
     .team-logo b,
     .game-time svg
   ) {
-  color: #b7cabc;
+  color: #b7c5d6;
 }
 [data-theme="dark"]
   :is(
@@ -100,7 +100,7 @@
     .metric-grid .chosen,
     .squad-list [aria-pressed="true"]
   ) {
-  background: #345e48;
+  background: #324e68;
   color: white;
 }
 [data-theme="dark"]
@@ -113,7 +113,7 @@
     .date-picker:hover,
     .today:hover
   ) {
-  background: #31483a;
+  background: #293c52;
   color: white;
 }
 [data-theme="dark"] .card-foot {

@@ -1,6 +1,6 @@
 .radar-filters{padding:12px 0}
 .radar-game{border:1px solid var(--line);border-radius:12px;background:white;margin:0 0 18px;padding:18px}
-[data-theme=dark] .radar-game{background:#1b2821}
+[data-theme=dark] .radar-game{background:#131d2b}
 .radar-game-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .radar-game h2,.radar-game td>b{font:600 26px var(--cond)}
 .radar-game table{width:100%;border-collapse:collapse;font-size:14px}
@@ -11,3 +11,17 @@
 @media(max-width:620px){.radar-game{padding:10px}.radar-game td,.radar-game th{padding:8px 3px;font-size:12px}.radar-game small{font-size:10px}.header-inner{column-gap:6px}.radar-game td>b{font-size:20px}}
 
 .active-nav:not([aria-current="page"]){border-bottom-color:transparent}
+
+.radar-key {font-size:12px;margin:0 0 14px}
+.radar-side {display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;margin:3px 0}
+.radar-side b {white-space:nowrap}
+.radar-marks {display:flex;flex-wrap:wrap;gap:2px}
+.radar-marks i {width:12px;height:12px;display:grid;place-items:center;border-radius:50%;font:700 10px/1 sans-serif;color:white}
+.radar-marks .hit {background:#187547}
+.radar-marks .miss {background:#b23f45}
+.radar-marks .neutral {background:#536277}
+@media(max-width:620px) {
+  .radar-marks {display:grid;grid-template-columns:repeat(5,10px)}
+  .radar-marks i {width:10px;height:10px;font-size:9px}
+  .radar-side {flex-direction:column;align-items:flex-start;margin-bottom:6px}
+}

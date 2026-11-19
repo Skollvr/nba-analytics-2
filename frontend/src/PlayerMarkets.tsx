@@ -61,8 +61,7 @@ export function PlayerMarkets({game, player, rows, size, setSize}: MarketProps) 
           SportsGameOdds · {q.updated_at ? new Date(q.updated_at).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})+" de Brasília" : "Horário de atualização indisponível"}</p>}
         {tally.valid ? <p>
           <strong>Over (acima) · {frequency(tally.over, tally.valid)}</strong><br/>
-          <strong>Under (abaixo) · {frequency(tally.under, tally.valid)}</strong><br/>
-          Igual à linha em {tally.push} · {rows.length-tally.valid} sem dado
+          <strong>Under (abaixo) · {frequency(tally.under, tally.valid)}</strong>
         </p> : <p>Sem atuações válidas para comparar.</p>}
         {rows.length > 0 && <details open={book==="Radar" || undefined}>
           <summary>Conferir jogos usados · {metric}</summary>
