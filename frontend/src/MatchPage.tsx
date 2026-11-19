@@ -109,7 +109,10 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
   const { data, error, retry } = useFeed<Log>(
     "/api/jogadores/" + player.id + "/historico?" + query,
   );
-  const [windowSize, setWindow] = useState(5),
+  const [windowSize, setWindow] = useState(() => {
+    const query = new URLSearchParams(location.search);
+    return query.get("via")==="radar" && query.get("jogador")===player.id && query.get("janela")==="10" ? 10 : 5;
+  }),
     [metric, setMetric] = useState<Metric>("PTS");
   const rows = data?.games.slice(0, windowSize || undefined) ?? [];
   const group = (Object.keys(groups) as (keyof typeof groups)[]).find((k) =>
@@ -331,8 +334,9 @@ function PlayerStats({ player, match }: { player: Player; match: Match }) {
 
 function Analysis({ match }: { match: Match }) {
   const game = match.game;
-  const [side, setSide] = useState<"away" | "home">("away"),
-    [id, setId] = useState("");
+  const requested = new URLSearchParams(location.search).get("jogador") ?? "";
+  const [side, setSide] = useState<"away" | "home">(match.home.players.some(p=>p.id===requested) ? "home" : "away"),
+    [id, setId] = useState(requested);
   const squad = match[side],
     player = squad.players.find((p) => p.id === id) ?? squad.players[0];
   useEffect(() => {

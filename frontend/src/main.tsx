@@ -1,3 +1,4 @@
+import { Radar } from "./Radar";
 import { TopThree } from "./TopThree";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -514,7 +515,7 @@ function App() {
 const matchId = new URLSearchParams(location.search).get("partida");
 const agendaHref = "/?data=" + urlDay();
 createRoot(document.getElementById("root")!).render(
-  matchId ? (
+  new URLSearchParams(location.search).has("radar") ? <Radar day={urlDay()} /> : matchId ? (
     <MatchPage id={matchId} agendaHref={agendaHref} />
   ) : (
     <App />
