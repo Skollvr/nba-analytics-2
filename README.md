@@ -73,3 +73,33 @@ Os casos exercitam o cálculo a partir de jogos da temporada já normalizados, s
 ## Linhas e odds no perfil
 
 O servidor consulta a SportsGameOdds v2 com a variável de ambiente `SPORTSGAMEODDS_API_KEY`. No Render, essa variável pertence ao serviço web, em **Environment**. As consultas de BetMGM e FanDuel compartilham um cache de cinco minutos por data. O perfil permite selecionar fundamento, casa ou linha manual e comparar a linha escolhida com as últimas cinco ou dez atuações pré-jogo. A contagem usa os jogos com estatística observada e separa valores acima, abaixo e iguais à linha.
+
+## Publicação paralela no Vercel (Hobby)
+
+O Vercel usa a mesma aplicação ASGI do Render (`agenda:app`), sem duplicar rotas ou alterar o `render.yaml`. O `pyproject.toml` indica explicitamente o entrypoint e mantém as dependências Python iguais às de `requirements.txt`. O Vercel compila o frontend com `npm ci --prefix frontend --include=dev && npm --prefix frontend run build` antes de empacotar o FastAPI. O resultado fica em `frontend/dist`, servido pelo `StaticFiles` já existente após as rotas `/api/*`. O Vercel pode promover esses arquivos ao CDN; a raiz e os parâmetros `?data=`, `?partida=` e `?radar=` continuam no mesmo domínio, sem rewrite nem CORS.
+
+### Configuração e homologação
+
+1. Importe o repositório existente no projeto Vercel **Hobby**, mantendo a raiz em `./` e o preset **FastAPI**. Em Build and Deployment, escolha Node.js **24.x**; Python 3.12 é definido no projeto. Deixe Install Command e Output Directory no padrão (não use `frontend` como raiz nem `frontend/dist` como output do projeto FastAPI). O comando de build consta em `vercel.json` e prevalece sobre o painel.
+2. Em Settings > Environment Variables, adicione `SPORTSGAMEODDS_API_KEY` ao ambiente **Preview** e, apenas quando homologar produção, ao ambiente **Production**. Não use prefixo `VITE_` nem grave a chave no Git. Sem ela, agenda, elencos e históricos continuam disponíveis; as linhas retornam mensagem de indisponibilidade. A ESPN não precisa de chave.
+3. Teste a branch `feature/vercel-hobby` em um **Preview Deployment**, sem promover nem mudar a branch de produção. Se o push não iniciar um deploy, abra Deployments > Create Deployment e selecione a branch/commit. No Hobby, o Vercel pode exigir que o autor do commit seja o titular da conta; nesse caso, o titular deve realizar um commit próprio na branch. Não altere o plano.
+4. No endereço do preview, verifique `/api/health` (JSON `{"status":"ok"}`), `/`, `/api/agenda?data=2026-11-18`, `/?radar=1`, os assets JS/CSS, escudos e fotos. Abra uma partida e teste elenco, destaques, perfil/histórico e linhas pré-jogo (com chave). Confira também que o site e as APIs continuam no Render.
+5. Somente depois da validação, solicite aprovação para integrar à `main`. O Render mantém sua configuração atual.
+
+### Cache e limites
+
+Os caches `async_lru` existentes ficam em memória e têm validade de 90 s (partida), 180 s (destaques e índice de boletins), 120 s (PDF do boletim) e 300 s (odds por dia). No Vercel, instâncias frias ou concorrentes podem perder ou não compartilhar esses caches; não são armazenamento persistente nem garantem deduplicação global. Isso pode aumentar chamadas à ESPN/SportsGameOdds, inclusive em relação ao Render. Não foi acrescentado cache CDN às respostas dinâmicas, para não atrasar a agenda ao vivo ou fixar respostas incompletas. Imagens mantêm seus cabeçalhos públicos existentes. Acompanhe o consumo da API e o tempo dos endpoints mais pesados. O Hobby não fornece um processo contínuo; alertas em segundo plano exigirão arquitetura própria e serão tratados em outra etapa.
+
+### Testes locais
+
+```sh
+python -m pip install -r requirements.txt
+npm ci --prefix frontend --include=dev
+npm --prefix frontend run build
+python -m unittest discover -s tests -v
+node --test tests/*.test.mjs
+```
+
+Os testes exercitam o entrypoint, a paridade dos manifests, API e frontend compilado sem depender de uma chave real ou de APIs externas. O teste do frontend é pulado se o build não existir. A confirmação do empacotamento, CDN, tempo de inicialização e o acesso real às APIs é feita no preview do Vercel, não no teste local.
+
+Referências oficiais: [FastAPI no Vercel](https://vercel.com/docs/frameworks/backend/fastapi), [Python runtime](https://vercel.com/docs/functions/runtimes/python), [planos](https://vercel.com/docs/plans) e [troubleshooting de colaboração](https://vercel.com/docs/deployments/troubleshoot-project-collaboration).
